@@ -2,6 +2,7 @@
 
 **Status:** Accepted. Recorded on 2026-11-23, after the decision was built.
 **Owner:** Ismail Aslan.
+**Amended by:** DR-024 (2026-12-06): a repeated key with a different amount or destination is now refused with 422 instead of returning the stored result.
 
 ## Context
 

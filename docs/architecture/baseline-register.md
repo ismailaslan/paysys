@@ -23,7 +23,7 @@ Nothing is approved yet. Every Signed cell is empty on purpose: only the owner s
 | 6 | Roadmap | Not re-read on 24 Nov | Section 10 added 24 Nov; sections 12 and 13 added 25 Nov (CR-022, CR-023) | |
 | 7 | Contract | Draft; two proposed changes need the signature | 24 Nov 2026 | |
 | 8 | Compliance | Not re-read on 24 Nov | Fifth re-check 24 Nov | |
-| 9 | Change Requests | Living | CR-018 added 24 Nov; CR-023 added 25 Nov | not applicable |
+| 9 | Change Requests | Living | CR-018 added 24 Nov; CR-023 added 25 Nov; CR-024 added 6 Dec | not applicable |
 | 10 | Repository | Not re-read on 24 Nov | Not checked | |
 | 11 | Client Acquisition (B2B) | Not re-read on 24 Nov | Not checked | |
 | 13 | Target architecture for production | Draft, 24 Nov 2026 (a target, not built) | 24 Nov 2026 | |
@@ -35,7 +35,7 @@ Nothing is approved yet. Every Signed cell is empty on purpose: only the owner s
 | 05-definition/as-is.md | Draft, version 2 | |
 | 05-definition/compliance-mapping.md | Re-checked 24 Nov 2026 (a mapping, not an assessment) | |
 | 05-definition/retention-policy.md | Proposed 24 Nov 2026; financial-record period set to 5 years by the owner on 25 Nov 2026; not signed | |
-| decisions/DR-005, DR-007, DR-010 to DR-023 | Accepted (recorded when built) | |
+| decisions/DR-005, DR-007, DR-010 to DR-024 | Accepted (recorded when built); DR-016 amended by DR-024 on 6 Dec 2026 | |
 | deploy/ and .github/workflows/deploy-test.yml (CR-023) | Added 25 Nov 2026; proven in CI only, not on a real host; not signed | |
 | 06-target/production-architecture.md | Draft, 24 Nov 2026 (a target, not built) | |
 | security-review-2026-11-23.md | Review record | not applicable |
