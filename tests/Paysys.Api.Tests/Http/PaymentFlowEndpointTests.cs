@@ -293,6 +293,42 @@ public class PaymentFlowEndpointTests : PostgresTestBase
     }
 
     [PostgresFact]
+    public async Task ASentAgainKey_ReturnsTheSamePayment_ButADifferentAmountOnTheSameKeyIsRefused()
+    {
+        using var factory = new PaysysApiFactory(Db.Database.GetConnectionString());
+        using var client = factory.CreateVerifiedClient();
+        var scene = await ArrangeAsync(client);
+        var key = Guid.NewGuid().ToString();
+
+        object Payment(decimal amount) => new
+        {
+            sourceCardId = scene.CardId,
+            destinationAccountId = scene.ShopAccountId,
+            amount,
+            idempotencyKey = key,
+        };
+
+        var first = await SendAsync(client, HttpMethod.Post, "/api/transactions", scene.PayerToken, Payment(10m));
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        var firstPayment = (await first.Content.ReadFromJsonAsync<Paysys.Shared.Transactions.TransactionResponse>())!;
+        Assert.Equal(90m, await BalanceAsync(scene.PayerAccountId));
+
+        // The same request again, as a retry would send it: the stored payment, and no second debit.
+        var retry = await SendAsync(client, HttpMethod.Post, "/api/transactions", scene.PayerToken, Payment(10m));
+        Assert.Equal(HttpStatusCode.Created, retry.StatusCode);
+        var retried = (await retry.Content.ReadFromJsonAsync<Paysys.Shared.Transactions.TransactionResponse>())!;
+        Assert.Equal(firstPayment.Id, retried.Id);
+        Assert.Equal(90m, await BalanceAsync(scene.PayerAccountId));
+
+        // The same key with another amount is a different payment: refused, nothing moves.
+        var reused = await SendAsync(client, HttpMethod.Post, "/api/transactions", scene.PayerToken, Payment(500m));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, reused.StatusCode);
+        Assert.Contains("different payment", await reused.MessageAsync());
+        Assert.Equal(90m, await BalanceAsync(scene.PayerAccountId));
+        Assert.Equal(10m, await BalanceAsync(scene.ShopAccountId));
+    }
+
+    [PostgresFact]
     public async Task TheDemoShopCode_LetsAnyUserTryAPayment()
     {
         using var factory = new PaysysApiFactory(Db.Database.GetConnectionString());
