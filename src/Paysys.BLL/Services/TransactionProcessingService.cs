@@ -55,7 +55,7 @@ public class TransactionProcessingService
 
         var existing = await _db.Transactions.SingleOrDefaultAsync(t => t.IdempotencyKey == idempotencyKey);
         if (existing is not null)
-            return await ReplayAsync(existing, requestingUserId);
+            return await ReplayAsync(existing, requestingUserId, amount, destinationAccountId);
 
         // The card IS the source - there is no separately-chosen source account
         // to disagree with it, so the old ownership-mismatch check this replaced
@@ -268,7 +268,7 @@ public class TransactionProcessingService
             // with the winner's transaction.
             _db.ChangeTracker.Clear();
             var winner = await _db.Transactions.AsNoTracking().SingleAsync(t => t.IdempotencyKey == idempotencyKey);
-            return await ReplayAsync(winner, requestingUserId);
+            return await ReplayAsync(winner, requestingUserId, amount, destinationAccountId);
         }
 
         // The code's amount has been paid; the binding is used up.
@@ -282,7 +282,11 @@ public class TransactionProcessingService
     // spend - otherwise knowing a key would be enough to read someone else's transaction.
     // Used both when the key is already stored at the start of the request and when a
     // concurrent request stores it first.
-    private async Task<Transaction> ReplayAsync(Transaction existing, Guid requestingUserId)
+    //
+    // The amount and destination are then compared with the stored transaction, after the
+    // ownership check so a non-owner learns nothing about it. A key reused for a different
+    // payment is refused rather than answered with the old result.
+    private async Task<Transaction> ReplayAsync(Transaction existing, Guid requestingUserId, decimal amount, Guid destinationAccountId)
     {
         var ownsSource = await _db.Accounts.AnyAsync(a =>
             a.Id == existing.SourceAccountId && a.OwnerId == requestingUserId);
@@ -295,6 +299,9 @@ public class TransactionProcessingService
                 transactionId: existing.Id, amount: existing.Amount, currency: existing.Currency);
             throw new AccountAccessDeniedException(existing.SourceAccountId);
         }
+
+        if (existing.Amount != amount || existing.DestinationAccountId != destinationAccountId)
+            throw new IdempotencyKeyReusedException();
 
         return existing;
     }

@@ -234,6 +234,11 @@ public static class TransactionEndpoints
             log.LogWarning("Transaction denied for user {UserId}: no access to account {AccountId}", userId, ex.AccountId);
             return Results.Json(new { message = ex.Message }, statusCode: StatusCodes.Status403Forbidden);
         }
+        catch (IdempotencyKeyReusedException ex)
+        {
+            log.LogInformation("Transaction rejected for user {UserId}: idempotency key reused for a different payment", userId);
+            return Results.Json(new { message = ex.Message }, statusCode: StatusCodes.Status422UnprocessableEntity);
+        }
         catch (RequiredAmountException ex)
         {
             log.LogInformation("Transaction rejected for user {UserId}: amount differs from the payment code's", userId);
