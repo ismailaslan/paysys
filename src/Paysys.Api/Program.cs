@@ -4,6 +4,7 @@ using Paysys.Api.Diagnostics;
 using Paysys.BLL.DependencyInjection;
 using Paysys.DAL.DependencyInjection;
 using Paysys.Tokenization.DependencyInjection;
+using OpenTelemetry.Metrics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,6 +44,11 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
+
+builder.Services.AddOpenTelemetry()
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddPrometheusExporter());
 
 var app = builder.Build();
 
@@ -131,6 +137,7 @@ app.MapExchangeRateEndpoints();
 app.MapTokenizationEndpoints();
 app.MapBankStubEndpoints();
 app.MapHealthEndpoints();
+app.MapPrometheusScrapingEndpoint();
 
 // Opt-in: `dotnet run --project src/Paysys.Api -- --seed-demo` loads sample data into an
 // empty database and exits without starting the server.
