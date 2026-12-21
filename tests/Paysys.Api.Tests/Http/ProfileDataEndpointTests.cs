@@ -116,6 +116,10 @@ public class ProfileDataEndpointTests : PostgresTestBase
         using var client = factory.CreateVerifiedClient();
         await Seed.BankAsync(Db);
         var me = await ArrangeAsync(client, "erin", 0m);
+        // Registration now opens an individual's account with the demo 100 (DR-025); a person can only
+        // be erased when every balance is zero, so this test empties it first.
+        await using (var zero = NewContext())
+            await zero.Accounts.Where(a => a.OwnerId == me.UserId).ExecuteUpdateAsync(a => a.SetProperty(x => x.Balance, 0m));
         var contact = await SendAsync(client, HttpMethod.Put, "/api/profile/contact", me.Token, new { email = "erin@example.com", phone = "+48600100200" });
         Assert.Equal(HttpStatusCode.OK, contact.StatusCode);
 
