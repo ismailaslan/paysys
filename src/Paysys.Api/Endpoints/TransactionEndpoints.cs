@@ -25,8 +25,16 @@ public static class TransactionEndpoints
             if (userId is null)
                 return Results.Unauthorized();
 
+            // A bank login sees the payments of every account held at its bank (DR-026); everyone else
+            // sees the payments of the accounts they own.
+            var bankId = user.IsInRole(AuthRoles.Bank)
+                ? await db.Accounts.AsNoTracking()
+                    .Where(a => a.OwnerId == userId.Value && a.AccountType == AccountType.Bank)
+                    .Select(a => (int?)a.BankId)
+                    .FirstOrDefaultAsync()
+                : null;
             var mine = await db.Accounts.AsNoTracking()
-                .Where(a => a.OwnerId == userId.Value)
+                .Where(a => bankId != null ? a.BankId == bankId : a.OwnerId == userId.Value)
                 .ToDictionaryAsync(a => a.Id, a => a.Name);
 
             if (accountId is not null && !mine.ContainsKey(accountId.Value))
