@@ -24,7 +24,9 @@ namespace Paysys.Api.Auth;
 //
 // The role is User.UserRole or User.MerchantRole, chosen by the account kind. There is no role
 // parameter anywhere on this path, so a caller can never become an admin or a bank.
-// Nothing is written to the audit chain (decision Q3); the endpoint logs the new user's Id.
+// Sign-up itself is not written to the audit chain (decision Q3); the endpoint logs the new user's Id.
+// The one exception is the opening demo balance of an individual's account (DR-025): it is money
+// that did not exist before, so it is appended to the chain in the same save as the user and the account.
 public class UserRegistrationService
 {
     private static readonly PasswordHasher<User> Hasher = new();
@@ -55,10 +57,14 @@ public class UserRegistrationService
     private const int MaxAccountNumberAttempts = 5;
 
     private readonly PaysysDbContext _db;
+    private readonly TransactionAuditLogService? _audit;
 
-    public UserRegistrationService(PaysysDbContext db)
+    // audit is optional only so that code building this service by hand (tests) still compiles; the
+    // running API always gets it from dependency injection.
+    public UserRegistrationService(PaysysDbContext db, TransactionAuditLogService? audit = null)
     {
         _db = db;
+        _audit = audit;
     }
 
     public async Task<RegistrationResult> RegisterAsync(string? username, string? password, string? accountKind = null)
@@ -88,6 +94,7 @@ public class UserRegistrationService
         {
             var user = new User(Guid.NewGuid(), username, isMerchant ? User.MerchantRole : User.UserRole, hash);
             _db.Users.Add(user);
+            Account? seededAccount = null;
 
             if (bankId is not null)
             {
@@ -102,11 +109,23 @@ public class UserRegistrationService
                         AccountType.Person, bankId.Value, ClientType.Individual, user.Id);
                 account.SetPayeeCode(PayeeCodes.Generate());
                 _db.Accounts.Add(account);
+                if (!isMerchant && IndividualStartingBalance > 0m)
+                    seededAccount = account;
             }
 
             try
             {
-                await _db.SaveChangesAsync();
+                if (seededAccount is not null && _audit is not null)
+                {
+                    // The user, the account and the audit entry for the opening balance are saved together.
+                    await _audit.AppendAndSaveAsync(new NewAuditEntry(
+                        null, AuditActionTypes.AccountDemoFunded, IndividualStartingBalance, StartingCurrency,
+                        null, seededAccount.Id.ToString(), null, null, "Success", null, user.Id));
+                }
+                else
+                {
+                    await _db.SaveChangesAsync();
+                }
                 return new RegistrationResult.Created(user.Id, user.Username);
             }
             catch (DbUpdateException ex) when (UniqueViolation.IsOn(ex, UniqueViolation.UserNormalizedUsernameIndex))
