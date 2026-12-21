@@ -21,7 +21,8 @@
     {
         <div class="history-chips">
             <button type="button" class="history-chip @(filterKind == "" ? "selected" : "")" @onclick='() => SetFilterAsync("", null)'>All</button>
-            @foreach (var account in accounts)
+            @* With one account the account chip shows the same list as All, so it is only shown when there are several. *@
+            @foreach (var account in accounts.Length > 1 ? accounts : Array.Empty<AccountResponse>())
             {
                 <button type="button" @key="account.Id" class="history-chip @(filterKind == "account" && filterId == account.Id ? "selected" : "")"
                         @onclick='() => SetFilterAsync("account", account.Id)'>@account.Name</button>

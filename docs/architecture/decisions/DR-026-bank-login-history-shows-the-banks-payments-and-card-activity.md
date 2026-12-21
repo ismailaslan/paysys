@@ -26,7 +26,11 @@ For a bank login only, History shows:
 - **Filter chip:** the bank's own account (the "Settlement" account) is no longer shown as a filter chip. No
   payment ever touches that account, so the chip always led to an empty list.
 
-Individuals and merchants see no change: their History still covers only their own accounts and actions.
+- **Account chip for everyone:** when a person has only one account, the account chip is hidden, because it
+  showed the same list as All and sat next to the card chip. With several accounts it is shown as before.
+  (Owner decision, 2026-12-21: the account chip is not useful, the card chip is.)
+
+Individuals and merchants see no other change: their History still covers only their own accounts and actions.
 Two labels, "Card confirmed" and "Card rejected", were added to the activity list.
 
 Options considered: the owner's reason is that a bank would expect to see its payments and card activity under
