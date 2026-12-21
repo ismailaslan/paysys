@@ -13,6 +13,10 @@
 
         @if (mfaChallenge is null)
         {
+        @if (Kind == "bank")
+        {
+            <p class="list-empty">For bank operations or lookup, please ask the project owner for the credentials.</p>
+        }
         <div class="mb-3">
             <label for="username">Username</label>
             <input id="username" type="text" @bind="username" autocomplete="username" class="form-control" />
