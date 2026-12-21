@@ -20,6 +20,12 @@ For a bank login only, History shows:
 - **Other activity:** the card entries (added, paused, resumed, deleted, blocked, unblocked, confirmed,
   rejected) on accounts held at that bank, together with the entries the bank login caused itself.
 
+- **Payment flow:** a bank login can open "How it was processed" for any payment where either account is held
+  at its bank. Everyone else keeps the old rule (an admin, or the owner of either account); any other caller
+  still gets the same "Payment not found" answer.
+- **Filter chip:** the bank's own account (the "Settlement" account) is no longer shown as a filter chip. No
+  payment ever touches that account, so the chip always led to an empty list.
+
 Individuals and merchants see no change: their History still covers only their own accounts and actions.
 Two labels, "Card confirmed" and "Card rejected", were added to the activity list.
 
@@ -38,6 +44,7 @@ and not chosen.
 
 ## Evidence
 
-- The change is in `TransactionEndpoints.cs`, `AuditEndpoints.cs` and `History.razor`.
+- The change is in `TransactionEndpoints.cs`, `AuditEndpoints.cs`, `PlatformEndpoints.cs` (the trace) and `History.razor`.
+- The flow-access gap was found by the owner on 2026-12-21: "How it was processed" showed "Payment not found" for a bank login.
 - Not built or run by the author of the change (no .NET in that environment); no test was added. The owner is
   to check it by signing in as a bank login on the deployed demo.

@@ -13,8 +13,8 @@ public static class PlatformEndpoints
     public static WebApplication MapPlatformEndpoints(this WebApplication app)
     {
         // How one payment was processed, rebuilt from what was stored for it: the transaction, its
-        // accounts, banks and card, and its audit entry. Readable by an admin and by the owner of
-        // either account; anyone else gets the same 404 as for a payment that does not exist.
+        // accounts, banks and card, and its audit entry. Readable by an admin, by the owner of
+        // either account and by a bank login whose bank holds either account; anyone else gets the same 404 as for a payment that does not exist.
         app.MapGet("/api/platform/trace/{transactionId:guid}", async (Guid transactionId, ClaimsPrincipal user, PaysysDbContext db) =>
         {
             var userId = user.GetUserId();
@@ -31,7 +31,20 @@ public static class PlatformEndpoints
             var source = accounts.SingleOrDefault(a => a.Id == t.SourceAccountId);
             var destination = accounts.SingleOrDefault(a => a.Id == t.DestinationAccountId);
 
-            if (source is null || destination is null || (!user.IsAdmin() && !accounts.Any(a => a.OwnerId == userId.Value)))
+            if (source is null || destination is null)
+                return Results.NotFound(new { message = "Payment not found." });
+
+            // Admin, the owner of either account, or a bank login whose bank holds either account (DR-026).
+            var allowed = user.IsAdmin() || accounts.Any(a => a.OwnerId == userId.Value);
+            if (!allowed && user.IsInRole(AuthRoles.Bank))
+            {
+                var bankId = await db.Accounts.AsNoTracking()
+                    .Where(a => a.OwnerId == userId.Value && a.AccountType == AccountType.Bank)
+                    .Select(a => (int?)a.BankId)
+                    .FirstOrDefaultAsync();
+                allowed = bankId is not null && accounts.Any(a => a.BankId == bankId.Value);
+            }
+            if (!allowed)
                 return Results.NotFound(new { message = "Payment not found." });
 
             var bankIds = new[] { source.BankId, destination.BankId }.Distinct().ToList();

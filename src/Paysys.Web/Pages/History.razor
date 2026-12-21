@@ -3,6 +3,7 @@
 @using Paysys.Shared.Tokenization
 @using Paysys.Shared.Transactions
 @inject HttpClient Http
+@inject Paysys.Web.Auth.AuthState Auth
 
 <PageTitle>History</PageTitle>
 
@@ -15,7 +16,8 @@
 
 @if (!showActivity)
 {
-    @if (accounts is not null && accounts.Length > 0)
+    @* A bank login has only the bank's own account, which no payment ever touches, so no filter chip is shown (DR-026). *@
+    @if (accounts is not null && accounts.Length > 0 && !Auth.IsBank)
     {
         <div class="history-chips">
             <button type="button" class="history-chip @(filterKind == "" ? "selected" : "")" @onclick='() => SetFilterAsync("", null)'>All</button>
