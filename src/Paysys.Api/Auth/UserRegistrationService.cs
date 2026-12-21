@@ -47,8 +47,10 @@ public class UserRegistrationService
     // sign-up cannot be used to fill the database.
     public const int MaxUsers = 2000;
 
-    // Every new user starts with one empty account.
+    // A new merchant starts with one empty account; a new individual starts with demo money so
+    // the Send money page is usable straight away. The demo has no real money in it.
     private const decimal StartingBalance = 0m;
+    private const decimal IndividualStartingBalance = 100m;
     private const string StartingCurrency = "USD";
     private const int MaxAccountNumberAttempts = 5;
 
@@ -96,7 +98,7 @@ public class UserRegistrationService
                         Guid.NewGuid(), $"{username} Merchant Account", StartingBalance, StartingCurrency,
                         AccountType.Person, bankId.Value, ClientType.Business, user.Id, NewTerminalId())
                     : new Account(
-                        Guid.NewGuid(), $"{username} Account", StartingBalance, StartingCurrency,
+                        Guid.NewGuid(), $"{username} Account", IndividualStartingBalance, StartingCurrency,
                         AccountType.Person, bankId.Value, ClientType.Individual, user.Id);
                 account.SetPayeeCode(PayeeCodes.Generate());
                 _db.Accounts.Add(account);
