@@ -54,7 +54,7 @@ else
                 <input id="phone" type="text" inputmode="tel" autocomplete="off" @bind="phone" class="form-control" placeholder="+48 600 100 200" />
             </div>
             <div class="send-hint">Optional. These are not verified and are not used to sign in or to recover your account.</div>
-            <button id="save-contact" class="btn btn-primary mt-2" type="button" @onclick="SaveContactAsync" disabled="@busy">Save</button>
+            <button id="save-contact" class="btn btn-primary mt-2" type="button" @onclick="SaveContactAsync" disabled="@(Auth.IsBank || busy)">Save</button>
             <Notice Message="@contactMessage" Failed="@contactFailed" />
         </div>
 
@@ -78,7 +78,7 @@ else
                 <label for="profile-repeat-pin">Repeat the new PIN</label>
                 <input id="profile-repeat-pin" type="text" inputmode="numeric" maxlength="6" autocomplete="off" @bind="repeatPin" @bind:event="oninput" class="form-control send-pin" />
             </div>
-            <button id="save-pin" class="btn btn-primary" type="button" @onclick="SavePinAsync" disabled="@busy">@(profile.HasPin ? "Change PIN" : "Set PIN")</button>
+            <button id="save-pin" class="btn btn-primary" type="button" @onclick="SavePinAsync" disabled="@(Auth.IsBank || busy)">@(profile.HasPin ? "Change PIN" : "Set PIN")</button>
             <Notice Message="@pinMessage" Failed="@pinFailed" />
         </div>
 
@@ -105,12 +105,12 @@ else
                     <label for="mfa-off-code">Code</label>
                     <input id="mfa-off-code" type="text" inputmode="numeric" autocomplete="off" @bind="mfaOffCode" @bind:event="oninput" class="form-control" />
                 </div>
-                <button id="mfa-off" class="btn btn-secondary" type="button" @onclick="TurnMfaOffAsync" disabled="@busy">Turn off</button>
+                <button id="mfa-off" class="btn btn-secondary" type="button" @onclick="TurnMfaOffAsync" disabled="@(Auth.IsBank || busy)">Turn off</button>
             }
             else if (mfaStart is null)
             {
                 <div class="send-hint">Add a second step to signing in: a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password and others).</div>
-                <button id="mfa-start" class="btn btn-primary mt-2" type="button" @onclick="StartMfaAsync" disabled="@busy">Set up</button>
+                <button id="mfa-start" class="btn btn-primary mt-2" type="button" @onclick="StartMfaAsync" disabled="@(Auth.IsBank || busy)">Set up</button>
             }
             else
             {
@@ -121,7 +121,7 @@ else
                     <label for="mfa-on-code">The 6-digit code the app shows</label>
                     <input id="mfa-on-code" type="text" inputmode="numeric" maxlength="6" autocomplete="off" @bind="mfaOnCode" @bind:event="oninput" class="form-control send-pin" />
                 </div>
-                <button id="mfa-on" class="btn btn-primary" type="button" @onclick="ConfirmMfaAsync" disabled="@busy">Turn on</button>
+                <button id="mfa-on" class="btn btn-primary" type="button" @onclick="ConfirmMfaAsync" disabled="@(Auth.IsBank || busy)">Turn on</button>
             }
             <Notice Message="@mfaMessage" Failed="@mfaFailed" />
         </div>
@@ -132,7 +132,7 @@ else
         <div class="panel">
             <div class="panel-heading">Your data</div>
             <div class="send-hint">Download everything Paysys holds about you as a file: your details, accounts, cards, payments and activity. Your password, PIN and full card numbers are not in it: they are not stored.</div>
-            <button id="download-data" class="btn btn-primary mt-2" type="button" @onclick="DownloadDataAsync" disabled="@busy">Download my data</button>
+            <button id="download-data" class="btn btn-primary mt-2" type="button" @onclick="DownloadDataAsync" disabled="@(Auth.IsBank || busy)">Download my data</button>
             <Notice Message="@dataMessage" Failed="@dataFailed" />
         </div>
 
@@ -150,7 +150,7 @@ else
                     <input id="delete-password" type="password" autocomplete="current-password" @bind="deletePassword" class="form-control" />
                 </div>
                 <label class="send-hint"><input id="delete-confirm" type="checkbox" @bind="deleteConfirmed" /> I understand this cannot be undone</label>
-                <div><button id="delete-account" class="btn btn-danger mt-2" type="button" @onclick="DeleteAccountAsync" disabled="@(busy || !deleteConfirmed)">Delete my account</button></div>
+                <div><button id="delete-account" class="btn btn-danger mt-2" type="button" @onclick="DeleteAccountAsync" disabled="@(Auth.IsBank || busy || !deleteConfirmed)">Delete my account</button></div>
                 <Notice Message="@deleteMessage" Failed="true" />
             }
         </div>
@@ -171,7 +171,7 @@ else
                 <label for="repeat-password">Repeat the new password</label>
                 <input id="repeat-password" type="password" autocomplete="new-password" @bind="repeatPassword" class="form-control" />
             </div>
-            <button id="save-password" class="btn btn-primary" type="button" @onclick="SavePasswordAsync" disabled="@busy">Change password</button>
+            <button id="save-password" class="btn btn-primary" type="button" @onclick="SavePasswordAsync" disabled="@(Auth.IsBank || busy)">Change password</button>
             <Notice Message="@passwordMessage" Failed="@passwordFailed" />
         </div>
         <div class="panel">
@@ -181,7 +181,7 @@ else
                 <label for="signout-password">Your password</label>
                 <input id="signout-password" type="password" autocomplete="current-password" @bind="signOutPassword" class="form-control" />
             </div>
-            <button id="sign-out-everywhere" class="btn btn-primary" type="button" @onclick="SignOutEverywhereAsync" disabled="@busy">Sign out everywhere</button>
+            <button id="sign-out-everywhere" class="btn btn-primary" type="button" @onclick="SignOutEverywhereAsync" disabled="@(Auth.IsBank || busy)">Sign out everywhere</button>
             <Notice Message="@signOutMessage" Failed="true" />
         </div>
         }

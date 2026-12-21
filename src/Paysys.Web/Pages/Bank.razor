@@ -63,7 +63,6 @@ else
 
         <div class="list-panel panel">
             <div class="panel-heading">Cards at this bank</div>
-            @* Demo: the bank view is read-only. The card buttons stay visible but are disabled. *@
             @if (overview.Cards is null || overview.Cards.Length == 0)
             {
                 <p class="list-empty">No cards yet.</p>
@@ -81,16 +80,16 @@ else
                                 <span class="card-actions">
                                     @if (card.Status == "Pending")
                                     {
-                                        <button class="btn btn-primary btn-sm" @onclick='() => ChangeAsync(card, "confirm")' disabled="true">Confirm</button>
-                                        <button class="btn btn-secondary btn-sm" @onclick='() => ChangeAsync(card, "reject")' disabled="true">Reject</button>
+                                        <button class="btn btn-primary btn-sm" @onclick='() => ChangeAsync(card, "confirm")' disabled="@(busyId == card.CardId)">Confirm</button>
+                                        <button class="btn btn-secondary btn-sm" @onclick='() => ChangeAsync(card, "reject")' disabled="@(busyId == card.CardId)">Reject</button>
                                     }
                                     else if (card.Status == "Blocked")
                                     {
-                                        <button class="btn btn-primary btn-sm" @onclick='() => ChangeAsync(card, "unblock")' disabled="true">Unblock</button>
+                                        <button class="btn btn-primary btn-sm" @onclick='() => ChangeAsync(card, "unblock")' disabled="@(busyId == card.CardId)">Unblock</button>
                                     }
                                     else
                                     {
-                                        <button class="btn btn-secondary btn-sm" @onclick='() => ChangeAsync(card, "block")' disabled="true">Block</button>
+                                        <button class="btn btn-secondary btn-sm" @onclick='() => ChangeAsync(card, "block")' disabled="@(busyId == card.CardId)">Block</button>
                                     }
                                 </span>
                             </div>
