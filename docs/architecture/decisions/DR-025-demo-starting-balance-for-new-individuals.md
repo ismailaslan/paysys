@@ -23,8 +23,9 @@ alternative was stated, and none is invented here.
 
 - Only accounts created after the change get the 100. Accounts that already exist keep their balance.
 - The demo limits in DR-009 are unchanged, including the 10,000 balance cap.
-- The 100 is created with the account and is not an entry in the audit chain, so the opening balance cannot
-  be traced through the audit log. Whether it needs a recorded seed entry is an open point for the owner.
+- The opening 100 is written to the audit chain as an `Account.DemoFunded` entry (amount 100, USD, to-account = the new
+  account, actor = the new user), saved in the same transaction as the user and the account (owner decision, 2026-12-21).
+  `UserRegistrationService` therefore takes `TransactionAuditLogService`; sign-up itself is still not audited (decision Q3).
 
 ## Evidence
 
